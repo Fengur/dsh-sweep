@@ -40,14 +40,21 @@ A permanent delete must happen while DSH is **not running** — otherwise DSH's 
 
 ### Install & use
 
-Requires **Node 18+** and macOS (the `.app` is macOS; the server itself is cross-platform).
+**Grab the self-contained app from [Releases](https://github.com/Fengur/dsh-sweep/releases)** (`Sweep-x.y.z-macOS-arm64.zip`), unzip, drag `Sweep.app` into **Applications**. **No Node.js required** — the runtime is bundled inside the app.
+
+| Requirement | Detail |
+|---|---|
+| OS | macOS (Apple Silicon for the `arm64` build) |
+| Node.js | **Not needed** for the release app (bundled). Only if running from source. |
+| Gatekeeper | App is unsigned → first launch: **right-click → Open** |
+| Network | Localhost only (`127.0.0.1`), nothing leaves your machine |
 
 1. **Quit DSH** completely (⌘Q).
-2. Double-click **`Sweep.app`** (or run `node src/server.mjs`).
+2. Open **Sweep.app**.
 3. Browser opens **http://127.0.0.1:9765** → click **Refresh** → delete.
 4. Click **⏻ Stop** in the page, then reopen DSH.
 
-> First launch blocked by Gatekeeper? Right-click → Open. The app is locally built, unsigned, and binds only to `127.0.0.1`.
+**Run from source** (instead of the release app): requires **Node.js 22.15+** (the chat preview uses zstd). Then `node src/server.mjs`.
 
 ### How it works
 
@@ -105,14 +112,21 @@ DSH（DeepSeek Harness）侧边栏只能**归档**会话。**Sweep** 是一个�
 
 ### 安装与使用
 
-需 **Node 18+**（`.app` 为 macOS；服务本身跨平台）。
+**从 [Releases](https://github.com/Fengur/dsh-sweep/releases) 下载自包含应用**（`Sweep-x.y.z-macOS-arm64.zip`），解压后把 `Sweep.app` 拖进**应用程序**。**无需安装 Node.js**——运行时已内置在 app 里。
+
+| 依赖 | 说明 |
+|---|---|
+| 系统 | macOS（arm64 包适用于 Apple Silicon） |
+| Node.js | release 应用**不需要**（已内置）；仅从源码运行时需要 |
+| Gatekeeper | 应用未签名 → 首次**右键 → 打开** |
+| 网络 | 仅监听本机 `127.0.0.1`，数据不出本机 |
 
 1. **完全退出 DSH**（⌘Q）。
-2. 双击 **`Sweep.app`**（或 `node src/server.mjs`）。
+2. 打开 **Sweep.app**。
 3. 浏览器打开 **http://127.0.0.1:9765** → 点「刷新」→ 删除。
 4. 点页面「⏻ 停止服务」，重新打开 DSH。
 
-> 首次被 Gatekeeper 拦：右键 → 打开。应用本地构建、未签名、仅监听 127.0.0.1。
+**从源码运行**（不用 release 应用）：需 **Node.js 22.15+**（聊天预览用到 zstd），然后 `node src/server.mjs`。
 
 ### 安全
 

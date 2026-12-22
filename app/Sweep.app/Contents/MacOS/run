@@ -5,21 +5,25 @@ PIDFILE=/tmp/dsh-sweep.pid
 LOG=/tmp/dsh-sweep.log
 URL="http://127.0.0.1:9765"
 
-# 稳健查找 node（Finder 启动环境最小，需直接探测常见路径 + 登录 shell 兜底）
+# 优先用内置 Node（自包含 release，免依赖）；否则找系统 Node
 NODE_BIN=""
-for p in /opt/homebrew/bin/node /usr/local/bin/node /opt/local/bin/node "$HOME/.volta/bin/node"; do
-  [ -x "$p" ] && { NODE_BIN="$p"; break; }
-done
-if [ -z "$NODE_BIN" ]; then
-  for sh in zsh bash; do
-    p="$("$sh" -lc 'command -v node' 2>/dev/null)"
-    [ -n "$p" ] && [ -x "$p" ] && { NODE_BIN="$p"; break; }
-  done
-fi
-if [ -z "$NODE_BIN" ]; then
-  for p in "$HOME"/.nvm/versions/node/*/bin/node; do
+if [ -x "$APP_DIR/runtime/node" ]; then
+  NODE_BIN="$APP_DIR/runtime/node"
+else
+  for p in /opt/homebrew/bin/node /usr/local/bin/node /opt/local/bin/node "$HOME/.volta/bin/node"; do
     [ -x "$p" ] && { NODE_BIN="$p"; break; }
   done
+  if [ -z "$NODE_BIN" ]; then
+    for sh in zsh bash; do
+      p="$("$sh" -lc 'command -v node' 2>/dev/null)"
+      [ -n "$p" ] && [ -x "$p" ] && { NODE_BIN="$p"; break; }
+    done
+  fi
+  if [ -z "$NODE_BIN" ]; then
+    for p in "$HOME"/.nvm/versions/node/*/bin/node; do
+      [ -x "$p" ] && { NODE_BIN="$p"; break; }
+    done
+  fi
 fi
 
 is_running() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; }

@@ -11,3 +11,7 @@ node_modules/
 # local demo / temp
 /tmp/
 demo-data/
+
+# release build artifacts / bundled runtime (large, not committed)
+dist/
+app/Sweep.app/Contents/Resources/runtime/
