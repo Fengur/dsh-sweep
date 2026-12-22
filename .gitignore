@@ -1,0 +1,13 @@
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# logs / runtime
+*.log
+node_modules/
+
+# local demo / temp
+/tmp/
+demo-data/

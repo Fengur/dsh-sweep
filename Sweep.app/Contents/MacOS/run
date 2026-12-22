@@ -1,0 +1,48 @@
+#!/bin/bash
+# Sweep.app —— 双击打开工具（没起就起、起了就聚焦已有浏览器标签）；停止用页面按钮。
+APP_DIR="$(cd "$(dirname "$0")/../Resources" && pwd)"
+PIDFILE=/tmp/dsh-sweep.pid
+LOG=/tmp/dsh-sweep.log
+URL="http://127.0.0.1:9765"
+
+# 稳健查找 node（Finder 启动环境最小，需直接探测常见路径 + 登录 shell 兜底）
+NODE_BIN=""
+for p in /opt/homebrew/bin/node /usr/local/bin/node /opt/local/bin/node "$HOME/.volta/bin/node"; do
+  [ -x "$p" ] && { NODE_BIN="$p"; break; }
+done
+if [ -z "$NODE_BIN" ]; then
+  for sh in zsh bash; do
+    p="$("$sh" -lc 'command -v node' 2>/dev/null)"
+    [ -n "$p" ] && [ -x "$p" ] && { NODE_BIN="$p"; break; }
+  done
+fi
+if [ -z "$NODE_BIN" ]; then
+  for p in "$HOME"/.nvm/versions/node/*/bin/node; do
+    [ -x "$p" ] && { NODE_BIN="$p"; break; }
+  done
+fi
+
+is_running() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; }
+focus_open() { osascript "$APP_DIR/open-or-focus.applescript" "$URL"; }
+
+# 已在运行 → 聚焦/打开浏览器（停止请用页面「停止服务」按钮）
+if is_running; then
+  [ "$SC_NO_UI" = "1" ] || focus_open
+  exit 0
+fi
+
+if [ -z "$NODE_BIN" ]; then
+  osascript -e 'display dialog "找不到 Node.js，请先安装 Node（nodejs.org）再双击 Sweep。" buttons {"好"} default button 1 with title "Sweep"'
+  exit 1
+fi
+
+cd "$APP_DIR" || exit 1
+PORT=9765 nohup "$NODE_BIN" server.mjs > "$LOG" 2>&1 &
+echo $! > "$PIDFILE"
+for i in $(seq 1 40); do
+  /usr/bin/curl -s -m 1 "$URL/api/state" >/dev/null 2>&1 && break
+  sleep 0.2
+done
+if [ "$SC_NO_UI" = "1" ]; then exit 0; fi
+focus_open
+osascript -e 'display notification "已启动，浏览器已打开。停止请用页面「停止服务」按钮。" with title "Sweep"'

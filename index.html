@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sweep · for DeepSeek Harness</title>
+<style>
+:root{
+  --bg:#0d0f14;--l1:#151823;--l2:#1c2030;--ov:#222738;--b1:#242a3a;--b2:#333b50;
+  --brand:#818cf8;--brand2:#a78bfa;--tx:#e9ebf2;--tx2:#8b93a8;--err:#f87171;--ok:#34d399;--warn:#fbbf24;--idle:#6b7280;
+  --grad:linear-gradient(135deg,#6366f1,#9333ea);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"PingFang SC","Inter","Microsoft YaHei",-apple-system,sans-serif;background:var(--bg);color:var(--tx);font-size:13px;-webkit-font-smoothing:antialiased;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(900px 400px at 80% -10%,rgba(99,102,241,.10),transparent 60%);pointer-events:none}
+.shell{max-width:1240px;margin:0 auto;padding:0 24px;height:100vh;display:flex;flex-direction:column;position:relative}
+.head{display:flex;align-items:center;justify-content:space-between;padding:22px 0 16px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:44px;height:44px;border-radius:13px;background:var(--grad);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(99,102,241,.4)}
+.logo svg{width:27px;height:27px}
+.wordmark{font-size:20px;font-weight:700;letter-spacing:.2px}
+.wordmark .for{font-size:12px;font-weight:500;color:var(--tx2);margin-left:8px}
+.tagline{color:var(--tx2);font-size:12px;margin-top:3px}
+.head-actions{display:flex;gap:10px;align-items:center}
+.btn{border:1px solid var(--b2);background:var(--l2);color:var(--tx);padding:7px 14px;border-radius:9px;font-size:12px;cursor:pointer;transition:.15s;font-weight:500}
+.btn:hover{border-color:var(--brand);background:var(--ov)}
+.btn.ghost{background:transparent}
+.btn.quiet{background:transparent;border-color:transparent;color:var(--tx2)}
+.btn.quiet:hover{color:var(--err);background:rgba(248,113,113,.08);border-color:transparent}
+.btn.danger{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.35);color:var(--err)}
+.btn.danger:hover{background:rgba(248,113,113,.18);border-color:var(--err)}
+.btn.danger.solid{background:var(--err);border-color:var(--err);color:#1a0d0d}
+.btn.danger.solid:hover{background:#fca5a5}
+.btn.sm{padding:4px 10px;font-size:11px;border-radius:7px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:disabled:hover{border-color:var(--b2);background:var(--l2)}
+.banner{margin-bottom:14px;padding:11px 15px;border-radius:11px;font-size:12px;display:flex;gap:9px;align-items:center;font-weight:500}
+.banner.run{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.3);color:var(--err)}
+.banner.ok{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.28);color:var(--ok)}
+.body{flex:1;display:flex;gap:16px;min-height:0}
+.tree{width:230px;flex-shrink:0;background:var(--l1);border:1px solid var(--b1);border-radius:14px;padding:12px;overflow:auto}
+.tree-h{font-size:11px;color:var(--tx2);padding:6px 8px 9px;letter-spacing:.6px;text-transform:uppercase;font-weight:600}
+.allitem{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:10px;cursor:pointer;margin-bottom:8px;font-weight:600}
+.allitem.sel{background:var(--l2);box-shadow:inset 0 0 0 1px var(--b2)}
+.allitem .cnt{margin-left:auto;color:var(--tx2);font-size:11px;font-weight:500}
+.ws{padding:9px 10px;border-radius:10px;margin-bottom:5px;cursor:pointer}
+.ws.sel{background:var(--l2);box-shadow:inset 0 0 0 1px var(--b2)}
+.ws-top{display:flex;align-items:center;gap:8px}
+.ws-name{font-weight:600;display:flex;align-items:center;gap:8px;min-width:0}
+.ws-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-meta{margin-left:auto;color:var(--tx2);font-size:11px;flex-shrink:0}
+.ws-del{margin-top:8px}
+.list{flex:1;background:var(--l1);border:1px solid var(--b1);border-radius:14px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.tbar{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--b1)}
+.search{flex:1;background:var(--bg);border:1px solid var(--b1);border-radius:9px;padding:8px 13px;color:var(--tx);font-size:12px;outline:none;transition:.15s}
+.search:focus{border-color:var(--brand)}
+.rows{overflow:auto;flex:1}
+.row{display:flex;align-items:center;gap:14px;padding:13px 16px;border-bottom:1px solid var(--b1);cursor:pointer;transition:.12s}
+.row:last-child{border-bottom:none}
+.row:hover{background:rgba(129,140,248,.05)}
+.row .cb{width:15px;height:15px;accent-color:var(--brand);cursor:pointer;flex-shrink:0}
+.row .main{flex:1;min-width:0}
+.row .t{font-weight:600;display:flex;align-items:center;gap:7px}
+.row .t .chev{color:var(--tx2);opacity:0;transition:.12s;font-size:11px}
+.row:hover .t .chev{opacity:1}
+.row .id{color:var(--tx2);font-size:11px;font-family:ui-monospace,Menlo,monospace;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .ws{width:130px;flex-shrink:0;color:var(--tx2);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .st{width:74px;flex-shrink:0}
+.row .tm{width:96px;flex-shrink:0;color:var(--tx2);font-size:11px}
+.row .ops{width:138px;flex-shrink:0;display:flex;gap:6px;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500}
+.pill.arch{background:rgba(251,191,36,.12);color:var(--warn)}
+.pill.idle{background:rgba(107,114,128,.16);color:#9ca3af}
+.pill.pin{background:rgba(129,140,248,.15);color:var(--brand)}
+.empty{padding:48px;text-align:center;color:var(--tx2)}
+.foot{padding:12px 0;color:var(--tx2);font-size:11px;display:flex;justify-content:space-between}
+/* preview drawer */
+.scrim{position:fixed;inset:0;background:rgba(5,7,10,.5);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:.2s;z-index:40}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:520px;max-width:94vw;background:var(--l1);border-left:1px solid var(--b2);box-shadow:-20px 0 60px rgba(0,0,0,.5);transform:translateX(100%);transition:.25s cubic-bezier(.4,0,.2,1);z-index:50;display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.dw-head{padding:18px 20px;border-bottom:1px solid var(--b1)}
+.dw-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dw-title{font-size:16px;font-weight:700}
+.dw-id{color:var(--tx2);font-size:11px;font-family:ui-monospace,Menlo,monospace;margin-top:5px;word-break:break-all}
+.dw-meta{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.dw-meta .pill{background:var(--l2);border:1px solid var(--b1);color:var(--tx2)}
+.x{background:transparent;border:none;color:var(--tx2);font-size:20px;cursor:pointer;line-height:1;padding:2px 6px;border-radius:6px}
+.x:hover{background:var(--l2);color:var(--tx)}
+.chat{flex:1;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:88%;display:flex;flex-direction:column;gap:4px}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.msg.assistant{align-self:flex-start;align-items:flex-start}
+.bubble{padding:10px 13px;border-radius:13px;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.msg.user .bubble{background:rgba(99,102,241,.18);border:1px solid rgba(129,140,248,.3);border-bottom-right-radius:4px}
+.msg.assistant .bubble{background:var(--l2);border:1px solid var(--b1);border-bottom-left-radius:4px}
+.msg .who{font-size:10px;color:var(--tx2);padding:0 4px}
+.dw-foot{padding:14px 20px;border-top:1px solid var(--b1);display:flex;gap:10px;justify-content:flex-end;background:var(--l1)}
+.dw-loading{padding:40px;text-align:center;color:var(--tx2)}
+/* modal */
+.backdrop{position:fixed;inset:0;background:rgba(5,7,10,.6);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:60}
+.dialog{width:524px;max-width:92vw;background:var(--ov);border:1px solid var(--b2);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.d-head{display:flex;align-items:center;gap:12px;padding:20px 22px 16px;border-bottom:1px solid var(--b1)}
+.d-ic{width:38px;height:38px;border-radius:11px;background:rgba(248,113,113,.14);color:var(--err);display:flex;align-items:center;justify-content:center;font-size:18px}
+.d-title{font-size:16px;font-weight:700}
+.d-sub{color:var(--tx2);font-size:12px;margin-top:3px}
+.d-body{padding:18px 22px}
+.card{background:var(--l1);border:1px solid var(--b1);border-radius:11px;padding:12px 14px;margin-bottom:16px}
+.card .t{font-weight:600}
+.card .m{color:var(--tx2);font-size:11px;font-family:ui-monospace,Menlo,monospace;margin-top:4px}
+.lbl{font-size:12px;color:var(--tx2);margin-bottom:9px;font-weight:500}
+.paths{list-style:none;margin-bottom:16px}
+.paths li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--b1);font-size:12px}
+.paths li:last-child{border-bottom:none}
+.paths .n{width:19px;height:19px;border-radius:6px;background:var(--l2);border:1px solid var(--b2);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--tx2);flex-shrink:0;margin-top:1px;font-weight:600}
+.paths .p{font-family:ui-monospace,Menlo,monospace;font-size:11px;word-break:break-all}
+.paths .d{color:var(--tx2);font-size:11px}
+.opts{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.opt{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--b1);border-radius:11px;font-size:12px;cursor:pointer;transition:.15s}
+.opt.sel{border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.06)}
+.opt .sub{color:var(--tx2);font-size:11px}
+.warn{padding:10px 13px;border-radius:11px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.28);color:var(--warn);font-size:12px;margin-bottom:14px}
+.d-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px;border-top:1px solid var(--b1);background:var(--l1)}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ov);border:1px solid var(--b2);border-radius:11px;padding:11px 18px;font-size:12px;z-index:70;box-shadow:0 10px 36px rgba(0,0,0,.5);font-weight:500}
+.toast.err{border-color:rgba(248,113,113,.5);color:var(--err)}
+.toast.ok{border-color:rgba(52,211,153,.5);color:var(--ok)}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="head">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 1024 1024" fill="none"><line x1="648" y1="238" x2="505" y2="512" stroke="#fff" stroke-width="58" stroke-linecap="round"/><path d="M416 506 L588 506 L648 736 Q512 782 372 736 Z" fill="#fff"/><g stroke="#7c5cf0" stroke-width="20" stroke-linecap="round"><line x1="452" y1="566" x2="428" y2="716"/><line x1="512" y1="572" x2="512" y2="728"/><line x1="572" y1="566" x2="596" y2="716"/></g></svg></div>
+      <div>
+        <div class="wordmark">Sweep<span class="for">for DeepSeek Harness</span></div>
+        <div class="tagline">会话与工作区清理 · 点会话可预览聊天 · 删除不可恢复</div>
+      </div>
+    </div>
+    <div class="head-actions">
+      <span id="home" style="color:var(--tx2);font-size:11px"></span>
+      <button class="btn ghost" id="shutdown">⏻ 停止服务</button>
+      <button class="btn ghost" id="refresh">↻ 刷新</button>
+    </div>
+  </div>
+  <div id="banner" class="banner ok"></div>
+  <div class="body">
+    <div class="tree" id="tree"></div>
+    <div class="list">
+      <div class="tbar">
+        <input class="search" id="search" placeholder="搜索会话标题 / ID…">
+        <button class="btn danger" id="bulk" disabled>删除所选 (0)</button>
+      </div>
+      <div class="rows" id="rows"></div>
+      <div class="empty" id="empty" style="display:none">没有会话</div>
+    </div>
+  </div>
+  <div class="foot"><span id="summary"></span><span>删除清理 3 处：会话日志 / 投影缓存 / workspace.json 索引</span></div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer">
+  <div class="dw-head">
+    <div class="dw-top">
+      <div style="min-width:0"><div class="dw-title" id="dwTitle"></div><div class="dw-id" id="dwId"></div></div>
+      <button class="x" id="dwClose">×</button>
+    </div>
+    <div class="dw-meta" id="dwMeta"></div>
+  </div>
+  <div class="chat" id="chat"><div class="dw-loading">加载中…</div></div>
+  <div class="dw-foot">
+    <button class="btn ghost" id="dwArchive">归档</button>
+    <button class="btn danger solid" id="dwDelete">删除此会话</button>
+  </div>
+</div>
+
+<div id="modal"></div>
+<div id="toast"></div>
+<script>
+let STATE=null, selWs='all', query='', selected=new Set(), pending=null, previewId=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fmtTime(ts){if(!ts)return '—';const d=new Date(ts);const p=n=>String(n).padStart(2,'0');return `${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`}
+function toast(msg,kind){const t=$('#toast');t.className='toast '+(kind||'');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3500)}
+async function load(){
+  try{const r=await fetch('/api/state');STATE=await r.json()}catch(e){toast('无法连接本地服务：'+e.message,'err');return}
+  $('#home').textContent=STATE.dshHome;
+  const b=$('#banner');
+  if(STATE.dshRunning){b.className='banner run';b.innerHTML='⛔ 检测到 DSH 正在运行 —— 删除已禁用。请完全退出 DSH 后点「刷新」。'}
+  else{b.className='banner ok';b.innerHTML='✅ DSH 未运行，可以安全删除。删完后重新打开 DSH 即可。'}
+  render();
+}
+function visibleSessions(){
+  let s=STATE.sessions;
+  if(selWs!=='all')s=s.filter(x=>x.workspaceId===selWs);
+  if(query){const q=query.toLowerCase();s=s.filter(x=>(x.title||'').toLowerCase().includes(q)||x.id.toLowerCase().includes(q))}
+  return s;
+}
+function render(){
+  const locked=STATE.dshRunning;
+  const tree=$('#tree');
+  let th=`<div class="allitem ${selWs==='all'?'sel':''}" data-ws="all">🗂 全部会话 <span class="cnt">${STATE.sessions.length}</span></div><div class="tree-h">工作区</div>`;
+  for(const w of STATE.workspaces){
+    th+=`<div class="ws ${selWs===w.id?'sel':''}" data-ws="${esc(w.id)}"><div class="ws-top"><span class="ws-name">📁 <span>${esc(w.title)}</span></span><span class="ws-meta">${w.sessionIds.length}</span></div><div class="ws-del"><button class="btn quiet sm" data-delws="${esc(w.id)}" ${locked?'disabled':''}>删除工作区</button></div></div>`;
+  }
+  tree.innerHTML=th;
+  tree.querySelectorAll('[data-ws]').forEach(el=>el.onclick=e=>{if(e.target.closest('[data-delws]'))return;selWs=el.dataset.ws;selected.clear();render()});
+  tree.querySelectorAll('[data-delws]').forEach(el=>el.onclick=()=>{const w=STATE.workspaces.find(x=>x.id===el.dataset.delws);openModal({kind:'workspace',id:w.id,title:w.title,count:w.sessionIds.length})});
+  const rows=visibleSessions();
+  $('#empty').style.display=rows.length?'none':'block';
+  $('#rows').innerHTML=rows.map(r=>{
+    const status=r.archived?'<span class="pill arch">已归档</span>':(r.pinned?'<span class="pill pin">已置顶</span>':'<span class="pill idle">空闲</span>');
+    const dis=locked?'disabled':'';
+    return `<div class="row" data-open="${esc(r.id)}">
+      <input type="checkbox" class="cb" data-sel="${esc(r.id)}" ${selected.has(r.id)?'checked':''} ${dis}>
+      <div class="main"><div class="t">${esc(r.title||'未命名会话')}<span class="chev">查看聊天 ›</span></div><div class="id">${esc(r.id)}</div></div>
+      <div class="ws">${esc(r.workspaceTitle)}</div>
+      <div class="st">${status}</div>
+      <div class="tm">${fmtTime(r.updatedAt||r.createdAt)}</div>
+      <div class="ops">
+        <button class="btn ghost sm" data-arch="${esc(r.id)}" ${dis}>${r.archived?'取消归档':'归档'}</button>
+        <button class="btn quiet sm" data-del="${esc(r.id)}" ${dis}>删除</button>
+      </div></div>`;
+  }).join('');
+  $('#rows').querySelectorAll('[data-open]').forEach(el=>el.onclick=e=>{if(e.target.closest('button')||e.target.closest('input'))return;openPreview(el.dataset.open)});
+  $('#rows').querySelectorAll('[data-del]').forEach(el=>el.onclick=()=>{const r=STATE.sessions.find(x=>x.id===el.dataset.del);openModal({kind:'session',id:r.id,title:r.title||'未命名会话',ws:r.workspaceTitle})});
+  $('#rows').querySelectorAll('[data-arch]').forEach(el=>el.onclick=()=>archive(el.dataset.arch));
+  $('#rows').querySelectorAll('[data-sel]').forEach(el=>el.onchange=()=>{el.checked?selected.add(el.dataset.sel):selected.delete(el.dataset.sel);updateBulk()});
+  $('#summary').textContent=`共 ${STATE.workspaces.length} 个工作区 · ${STATE.sessions.length} 个会话 · ${STATE.archivedSessionIds.length} 个已归档`;
+  updateBulk();
+}
+function updateBulk(){const n=[...selected].filter(id=>STATE.sessions.some(s=>s.id===id)).length;const b=$('#bulk');b.textContent=`删除所选 (${n})`;b.disabled=n===0||STATE.dshRunning}
+$('#bulk').onclick=()=>{const ids=[...selected].filter(id=>STATE.sessions.some(s=>s.id===id));if(ids.length)openModal({kind:'bulk',ids})};
+$('#search').oninput=e=>{query=e.target.value;render()};
+$('#refresh').onclick=load;
+$('#shutdown').onclick=async()=>{
+  if(!confirm('停止本地服务？停止后如需再用，重新双击 Sweep.app 即可。'))return;
+  try{await fetch('/api/shutdown',{method:'POST'})}catch(e){}
+  document.body.innerHTML='<div style="height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--tx)"><div style="font-size:44px">⏻</div><div style="font-size:17px;font-weight:700">服务已停止</div><div style="color:var(--tx2);font-size:13px">可以关闭本页面，重新打开 DSH 了。</div><div style="color:var(--tx2);font-size:12px">如需再次清理，重新双击 Sweep.app。</div></div>';
+};
+async function archive(sid){
+  const r=STATE.sessions.find(x=>x.id===sid);
+  if(r&&r.archived){toast('取消归档请在 DSH 内操作（本工具仅负责删除/归档）','err');return}
+  const res=await fetch('/api/delete',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'session',id:sid,purge:false})});
+  const j=await res.json();if(j.ok){toast('已归档','ok');selected.delete(sid);if(previewId===sid)closePreview();load()}else toast(j.error||'失败','err');
+}
+/* ---- preview drawer ---- */
+async function openPreview(sid){
+  previewId=sid;const r=STATE.sessions.find(x=>x.id===sid)||{};
+  $('#dwTitle').textContent=r.title||'未命名会话';
+  $('#dwId').textContent=sid;
+  $('#dwMeta').innerHTML=`<span class="pill">${esc(r.workspaceTitle||'')}</span><span class="pill">${fmtTime(r.updatedAt||r.createdAt)}</span><span class="pill" id="dwCount">…</span>`;
+  $('#dwArchive').textContent=r.archived?'已归档':'归档';
+  $('#chat').innerHTML='<div class="dw-loading">加载聊天记录…</div>';
+  $('#scrim').classList.add('open');$('#drawer').classList.add('open');
+  try{
+    const res=await fetch('/api/preview?id='+encodeURIComponent(sid));const j=await res.json();
+    $('#dwCount').textContent=(j.messages?j.messages.length:0)+' 条消息';
+    if(!j.messages||!j.messages.length){$('#chat').innerHTML='<div class="dw-loading">没有可显示的文本消息</div>';return}
+    $('#chat').innerHTML=j.messages.map(m=>`<div class="msg ${m.role}"><div class="who">${m.role==='user'?'我':'助手'} · ${fmtTime(m.time)}</div><div class="bubble">${esc(m.text)}</div></div>`).join('');
+    $('#chat').scrollTop=0;
+  }catch(e){$('#chat').innerHTML='<div class="dw-loading">加载失败：'+esc(e.message)+'</div>'}
+}
+function closePreview(){previewId=null;$('#scrim').classList.remove('open');$('#drawer').classList.remove('open')}
+$('#dwClose').onclick=closePreview;$('#scrim').onclick=closePreview;
+$('#dwArchive').onclick=()=>{if(previewId)archive(previewId)};
+$('#dwDelete').onclick=()=>{if(!previewId)return;const r=STATE.sessions.find(x=>x.id===previewId)||{};openModal({kind:'session',id:previewId,title:r.title||'未命名会话',ws:r.workspaceTitle})};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePreview();closeModal()}});
+/* ---- confirm modal ---- */
+function openModal(p){pending=p;renderModal()}
+function closeModal(){pending=null;$('#modal').innerHTML=''}
+let purgeMode=true;
+function renderModal(){
+  const p=pending;if(!p){$('#modal').innerHTML='';return}
+  const isWs=p.kind==='workspace',isBulk=p.kind==='bulk';
+  const title=isWs?'删除工作区':isBulk?`删除 ${p.ids.length} 个会话`:'删除会话';
+  const sub=isWs?`将连带删除其下 ${p.count} 个会话，不可恢复`:'此操作不可恢复，请确认';
+  const name=isWs?p.title:isBulk?`${p.ids.length} 个会话`:p.title;
+  const idline=isWs?p.id:isBulk?p.ids.join(', '):p.id+(p.ws?' · '+p.ws:'');
+  const paths=isWs?`<li><span class="n">1</span><div><div class="d">其下所有会话日志目录</div><div class="p">~/.dsh/sessions/&lt;工作区&gt;/session-…/</div></div></li><li><span class="n">2</span><div><div class="d">所有投影缓存</div><div class="p">~/.dsh/storages/session_projcache/sessions/…json</div></div></li><li><span class="n">3</span><div><div class="d">workspace.json 工作区与索引</div><div class="p">workspaces / workspaceIds / archived / pinned</div></div></li>`
+    :`<li><span class="n">1</span><div><div class="d">会话日志目录</div><div class="p">~/.dsh/sessions/&lt;工作区&gt;/${esc(isBulk?'session-…':p.id)}/</div></div></li><li><span class="n">2</span><div><div class="d">投影缓存</div><div class="p">~/.dsh/storages/session_projcache/sessions/${esc(isBulk?'…':p.id)}.json</div></div></li><li><span class="n">3</span><div><div class="d">workspace.json 索引</div><div class="p">sessionIds / archived / pinned</div></div></li>`;
+  const opts=isWs?'':`<div class="opts">
+    <div class="opt ${purgeMode?'sel':''}" data-mode="purge"><span>${purgeMode?'◉':'○'}</span><div>彻底删除<div class="sub">移除磁盘文件 + 索引，不可恢复</div></div></div>
+    <div class="opt ${!purgeMode?'sel':''}" data-mode="archive"><span>${!purgeMode?'◉':'○'}</span><div>仅归档（保留文件）<div class="sub">从列表隐藏，文件保留</div></div></div></div>`;
+  $('#modal').innerHTML=`<div class="backdrop"><div class="dialog">
+    <div class="d-head"><div class="d-ic">🗑</div><div><div class="d-title">${title}</div><div class="d-sub">${sub}</div></div></div>
+    <div class="d-body">
+      <div class="card"><div class="t">${esc(name)}</div><div class="m">${esc(idline)}</div></div>
+      <div class="lbl">将清理以下 3 处：</div><ul class="paths">${paths}</ul>
+      ${opts}
+      <div class="warn">⚠️ 工具已确认 DSH 未运行才会执行删除；删完后重新打开 DSH。</div>
+    </div>
+    <div class="d-foot"><button class="btn" id="cancel">取消</button><button class="btn danger solid" id="confirm">确认删除</button></div>
+  </div></div>`;
+  $('#cancel').onclick=closeModal;
+  $('.backdrop').onmousedown=e=>{if(e.target.classList.contains('backdrop'))closeModal()};
+  document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>{purgeMode=el.dataset.mode==='purge';renderModal()});
+  $('#confirm').onclick=doConfirm;
+}
+async function doConfirm(){
+  const p=pending;const btn=$('#confirm');btn.disabled=true;btn.textContent='删除中…';
+  const call=body=>fetch('/api/delete',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json());
+  let results=[];
+  try{
+    if(p.kind==='workspace')results=[await call({kind:'workspace',id:p.id})];
+    else if(p.kind==='bulk'){for(const id of p.ids)results.push(await call({kind:'session',id,purge:true}))}
+    else results=[await call({kind:'session',id:p.id,purge:purgeMode})];
+  }catch(e){toast('请求失败：'+e.message,'err');btn.disabled=false;btn.textContent='确认删除';return}
+  const bad=results.filter(r=>!r.ok);
+  closeModal();
+  if(bad.length)toast('删除失败：'+(bad[0].error||'未知'),'err');
+  else{const n=results.reduce((a,r)=>a+(r.removedSessions?r.removedSessions.length:1),0);toast(`已删除 ${n} 项`,'ok');selected.clear();if(previewId&&(p.id===previewId||(p.ids||[]).includes(previewId)))closePreview();load()}
+}
+load().then(()=>{const p=new URLSearchParams(location.search).get('preview');if(p&&STATE)openPreview(p)});
+</script>
+</body>
+</html>

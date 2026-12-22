@@ -1,0 +1,27 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="0.55" stop-color="#7c5cf0"/>
+      <stop offset="1" stop-color="#9333ea"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" rx="232" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1024" height="1024" rx="232" fill="url(#sheen)"/>
+  <!-- sparkle -->
+  <path d="M250 250 l20 52 52 20 -52 20 -20 52 -20 -52 -52 -20 52 -20 z" fill="#ffffff" opacity="0.9"/>
+  <!-- broom handle -->
+  <line x1="648" y1="238" x2="505" y2="512" stroke="#ffffff" stroke-width="50" stroke-linecap="round"/>
+  <!-- broom head -->
+  <path d="M416 506 L588 506 L648 736 Q512 782 372 736 Z" fill="#ffffff"/>
+  <!-- bristle slits -->
+  <g stroke="#7c5cf0" stroke-width="17" stroke-linecap="round">
+    <line x1="452" y1="566" x2="428" y2="716"/>
+    <line x1="512" y1="572" x2="512" y2="728"/>
+    <line x1="572" y1="566" x2="596" y2="716"/>
+  </g>
+</svg>
