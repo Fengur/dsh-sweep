@@ -40,11 +40,11 @@ A permanent delete must happen while DSH is **not running** — otherwise DSH's 
 
 ### Install & use
 
-**Grab the self-contained app from [Releases](https://github.com/Fengur/dsh-sweep/releases)** (`Sweep-x.y.z-macOS-arm64.zip`), unzip, drag `Sweep.app` into **Applications**. **No Node.js required** — the runtime is bundled inside the app.
+**Grab the self-contained app from [Releases](https://github.com/Fengur/dsh-sweep/releases)** — pick **arm64** (Apple Silicon), **x64** (Intel), or **universal** (both). Unzip, drag `Sweep.app` into **Applications**. **No Node.js required** — the runtime is bundled inside the app.
 
 | Requirement | Detail |
 |---|---|
-| OS | macOS (Apple Silicon for the `arm64` build) |
+| OS | macOS — `arm64` (Apple Silicon) / `x64` (Intel) / `universal` (both) |
 | Node.js | **Not needed** for the release app (bundled). Only if running from source. |
 | Gatekeeper | App is unsigned → first launch: **right-click → Open** |
 | Network | Localhost only (`127.0.0.1`), nothing leaves your machine |
@@ -112,11 +112,11 @@ DSH（DeepSeek Harness）侧边栏只能**归档**会话。**Sweep** 是一个�
 
 ### 安装与使用
 
-**从 [Releases](https://github.com/Fengur/dsh-sweep/releases) 下载自包含应用**（`Sweep-x.y.z-macOS-arm64.zip`），解压后把 `Sweep.app` 拖进**应用程序**。**无需安装 Node.js**——运行时已内置在 app 里。
+**从 [Releases](https://github.com/Fengur/dsh-sweep/releases) 下载自包含应用**（按机型选 **arm64**/Apple Silicon、**x64**/Intel、或 **universal**/通用），解压后把 `Sweep.app` 拖进**应用程序**。**无需安装 Node.js**——运行时已内置在 app 里。
 
 | 依赖 | 说明 |
 |---|---|
-| 系统 | macOS（arm64 包适用于 Apple Silicon） |
+| 系统 | macOS — `arm64`(Apple Silicon) / `x64`(Intel) / `universal`(通用) |
 | Node.js | release 应用**不需要**（已内置）；仅从源码运行时需要 |
 | Gatekeeper | 应用未签名 → 首次**右键 → 打开** |
 | 网络 | 仅监听本机 `127.0.0.1`，数据不出本机 |
