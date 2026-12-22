@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="icon-1024.png" width="128" alt="Sweep icon">
+<img src="assets/icon-1024.png" width="128" alt="Sweep icon">
 
 # Sweep
 
@@ -18,11 +18,11 @@ DSH 原生只能归档会话；Sweep 补上真正的删除——单个会话、�
 
 DSH (DeepSeek Harness) only lets you *archive* sessions from the sidebar. **Sweep** is a tiny, zero-dependency local tool that actually **deletes** sessions and whole workspaces, cleaning the three places DSH keeps them.
 
-![Sweep UI](ui-preview.png)
+![Sweep UI](assets/ui-preview.png)
 
 Click any session to preview its chat before deleting:
 
-![Sweep chat preview](ui-preview-chat.png)
+![Sweep chat preview](assets/ui-preview-chat.png)
 
 ### Why a standalone tool?
 
@@ -43,7 +43,7 @@ A permanent delete must happen while DSH is **not running** — otherwise DSH's 
 Requires **Node 18+** and macOS (the `.app` is macOS; the server itself is cross-platform).
 
 1. **Quit DSH** completely (⌘Q).
-2. Double-click **`Sweep.app`** (or run `node server.mjs`).
+2. Double-click **`Sweep.app`** (or run `node src/server.mjs`).
 3. Browser opens **http://127.0.0.1:9765** → click **Refresh** → delete.
 4. Click **⏻ Stop** in the page, then reopen DSH.
 
@@ -78,10 +78,10 @@ DSH re-aggregates sessions from disk on startup, so removing only the index woul
 ### Development
 
 ```bash
-node server.mjs        # serve http://127.0.0.1:9765
+node src/server.mjs        # serve http://127.0.0.1:9765
 ```
 
-`server.mjs` (Node HTTP + fs) serves `index.html` (vanilla JS). The macOS app is a thin shell-script bundle (`Sweep.app/Contents/MacOS/run`) that toggles the server and opens the browser.
+`server.mjs` (Node HTTP + fs) serves `index.html` (vanilla JS). The macOS app is a thin shell-script bundle (`app/Sweep.app/Contents/MacOS/run`) that toggles the server and opens the browser.
 
 ---
 
@@ -108,7 +108,7 @@ DSH（DeepSeek Harness）侧边栏只能**归档**会话。**Sweep** 是一个�
 需 **Node 18+**（`.app` 为 macOS；服务本身跨平台）。
 
 1. **完全退出 DSH**（⌘Q）。
-2. 双击 **`Sweep.app`**（或 `node server.mjs`）。
+2. 双击 **`Sweep.app`**（或 `node src/server.mjs`）。
 3. 浏览器打开 **http://127.0.0.1:9765** → 点「刷新」→ 删除。
 4. 点页面「⏻ 停止服务」，重新打开 DSH。
 

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Sweep · 双击启动（终端运行，关闭本窗口即停止）
-TOOL="$HOME/Desktop/Sweep.app/Contents/Resources"
+TOOL="$(cd "$(dirname "$0")/Sweep.app/Contents/Resources" && pwd)"
 NODE="$(command -v node || true)"
 if [ -z "$NODE" ]; then
   for p in /opt/homebrew/bin/node /usr/local/bin/node /opt/local/bin/node "$HOME/.volta/bin/node"; do
